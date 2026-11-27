@@ -160,7 +160,7 @@ function ok<T>(value: T): { ok: true; value: T } {
 export class FakeHost {
   readonly calls: { method: string; args: unknown }[] = []
   readonly sessions: { sessionId: string; cwd: string; updatedAt: number; running: boolean; origin?: string }[] = []
-  readonly prompts: { sessionId: string; text: string; content?: readonly { type: string; text?: string }[] }[] = []
+  readonly prompts: { sessionId: string; mode?: string | undefined; text: string; content?: readonly { type: string; text?: string }[] }[] = []
   readonly followRequests: unknown[] = []
   /** Command lines the bridge ran through `ctx.remote.commands`. */
   readonly commands: { sessionId: string; line: string }[] = []
@@ -196,9 +196,10 @@ export class FakeHost {
           host.sessions.push(session)
           return ok({ sessionId: session.sessionId })
         },
-        prompt: (request: { sessionId: string; content: { type: string; text?: string }[] }) => {
+        prompt: (request: { sessionId: string; mode?: string; content: { type: string; text?: string }[] }) => {
           host.prompts.push({
             sessionId: request.sessionId,
+            mode: request.mode,
             text: request.content.find(part => part.type === 'text')?.text ?? '',
             content: request.content,
           })

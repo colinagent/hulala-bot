@@ -199,6 +199,27 @@ test('prompts the default session on first use', async () => {
   }
 })
 
+test('delivers a message as steering, so a running turn takes it at its next step', async () => {
+  const context = await harness()
+  try {
+    context.telegram.push(messageUpdate(1, 10, 1, '先看看仓库'))
+    await context.telegram.until(() => context.host.followRequests.length === 1)
+    context.host.emit(turnStart())
+    context.host.emit(attemptStart('a1'))
+    context.host.emit(textDelta('a1', '在看'))
+    await context.telegram.until(() => context.telegram.of('editMessageText').length > 0)
+    context.telegram.push(messageUpdate(2, 10, 1, '顺便看下测试'))
+    await context.telegram.until(() => context.host.prompts.length === 2)
+    // Same session, same mode: the Host decides that the second one steers into
+    // the turn already running instead of queuing a turn behind it.
+    assert.equal(context.host.prompts[1]?.sessionId, context.host.prompts[0]?.sessionId)
+    assert.equal(context.host.prompts[1]?.mode, 'steer')
+    assert.equal(context.host.prompts[0]?.mode, 'steer')
+  } finally {
+    await context.stop()
+  }
+})
+
 test('streams one message and settles it with the durable text', async () => {
   const context = await harness()
   try {

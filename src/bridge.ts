@@ -1038,7 +1038,15 @@ export class Bridge {
     await this.#say(chat, '已请求停止。')
   }
 
-  /** Prompt the mounted session, auto-mounting the default on first use. */
+  /**
+   * Prompt the mounted session, auto-mounting the default on first use.
+   *
+   * Delivery is steering, not a follow-up turn: an idle Session starts a turn
+   * exactly like a prompt, a running one takes the message at its next step
+   * boundary inside the turn it is already in, so a person who keeps talking
+   * never waits behind a finished answer to be read. Aborting what is running
+   * stays `/stop`'s job; the mode is only the inbox placement.
+   */
   async #prompt(message: InboundMessage): Promise<void> {
     const chat = message.chat
     const text = message.text.trim()
@@ -1063,7 +1071,7 @@ export class Bridge {
       unwrap(await backend.ctx.remote.session.prompt({
         requestId: randomUUID() as never,
         sessionId: sessionId as never,
-        mode: 'queue',
+        mode: 'steer',
         content: [{ type: 'text', text: withImages }],
         clientTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       }))

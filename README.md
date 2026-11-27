@@ -386,6 +386,8 @@ A photo sent to the bot (with or without a caption) is downloaded into the opera
 
 Plain text is a prompt. The first message creates a session under `defaultCwd` and mounts it — **one session per conversation**, so a private chat never echoes into a group. Sharing is explicit: `/cwd <path>` mounts the newest session under that directory, and `/switch` picks one from the list.
 
+Prompts are delivered as **steering** (`mode: 'steer'`): an idle session starts its next turn, and while a turn is running the message is taken in at that turn's next step boundary instead of waiting as a queued turn behind it — keep talking and the answer picks it up mid-flight. `/stop` is still the only thing that aborts what is running.
+
 Approvals arrive as buttons (Telegram inline keyboard / Feishu card actions):
 "allow once", "full access", or "reject". The request carries the tool name and
 reason, not the command line; showing the exact command would require a `callId`
