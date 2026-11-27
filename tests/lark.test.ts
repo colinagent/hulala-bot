@@ -68,6 +68,22 @@ class FakeTransport implements LarkTransport {
 /** Let the channel's fire-and-forget event handlers run. */
 const tick = (): Promise<void> => new Promise(settle => setTimeout(settle, 10))
 
+/**
+ * Wait for a condition instead of sleeping a fixed time.
+ *
+ * The handlers below do file-backed de-duplication before they emit, so a fixed
+ * tick is a race on a loaded machine and a flaky suite is a suite nobody trusts.
+ * @param check - condition to wait for.
+ * @param timeoutMs - bound on the wait.
+ */
+async function until(check: () => boolean, timeoutMs = 2_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs
+  while (!check()) {
+    if (Date.now() > deadline) throw new Error('condition was never met')
+    await new Promise(settle => setTimeout(settle, 5))
+  }
+}
+
 test('cards carry markdown and one button row', () => {
   const card = buildCard('已允许', { buttons: [[{ text: '拒绝', data: 'reject:a1' }]] })
   const actions = card.elements.at(1) as { actions: { value: { data: string } }[] }
@@ -187,6 +203,8 @@ test('a duplicate event is delivered once', async () => {
   try {
     transport.handlers?.message(event)
     transport.handlers?.message(event)
+    await until(() => events.length > 0)
+    // Give the second delivery its chance to arrive before asserting it did not.
     await tick()
     assert.equal(events.length, 1)
   } finally {

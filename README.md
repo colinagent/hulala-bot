@@ -372,7 +372,7 @@ The same commands on both channels:
 | `/new` | Create a session in the current directory |
 | `/sessions` | Last 10 sessions, `*` marks the current one |
 | `/switch <n>` | Switch to the n-th |
-| `/status` | Session, directory, running state |
+| `/status` | Session, directory, running state, and the bot version answering |
 | `/tasks` | Host scheduled tasks with frequency, next run, and last delivery |
 | `/create-auto-task <requirement>` | Hand the requirement to the agent, which creates the scheduled task |
 | `/stop` | Cancel the running turn |

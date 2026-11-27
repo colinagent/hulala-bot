@@ -12,6 +12,7 @@ import { Bindings } from '../src/store/bindings.ts'
 import { UpdateLedger } from '../src/store/ledger.ts'
 import { TelegramApi } from '../src/telegram/api.ts'
 import { TelegramChannel } from '../src/telegram/channel.ts'
+import { botVersion } from '../src/version.ts'
 import {
   assistantMessage,
   attemptStart,
@@ -850,6 +851,21 @@ test('/status never creates a session just to look at one', async () => {
     assert.match(String(context.telegram.texts(10)[0]), /还没有挂载会话/)
     assert.equal(context.host.created, 0)
     assert.equal(context.host.calls.some(call => call.method === 'workspace.create'), false)
+  } finally {
+    await context.stop()
+  }
+})
+
+test('/status names the running bot version', async () => {
+  const context = await harness()
+  try {
+    context.telegram.push(messageUpdate(1, 10, 1, '在吗'))
+    await context.telegram.until(() => context.host.prompts.length === 1)
+    context.telegram.push(messageUpdate(2, 10, 1, '/status'))
+    await context.telegram.until(() => context.telegram.texts(10).some(text => text.includes('版本')))
+    // Which bot answers is a fact the conversation can read back: a stale Host
+    // process keeping an old module looks identical to a finished upgrade.
+    assert.ok(context.telegram.texts(10).some(text => text.includes(`版本 hulala-bot ${botVersion()}`)))
   } finally {
     await context.stop()
   }

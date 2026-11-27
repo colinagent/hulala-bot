@@ -368,7 +368,7 @@ grep -i "hulala-bot" ~/.hulala/logs/host.log | tail -20
 | `/new` | 在当前目录新建会话 |
 | `/sessions` | 最近 10 个会话，`*` 表示当前 |
 | `/switch <n>` | 切到第 n 个 |
-| `/status` | 会话、目录、运行状态 |
+| `/status` | 会话、目录、运行状态，以及正在应答的 bot 版本 |
 | `/tasks` | Host 上的定时任务：频率、下次运行、最近投递 |
 | `/create-auto-task <需求>` | 把需求交给 agent，由它创建定时任务 |
 | `/stop` | 停止当前回合 |

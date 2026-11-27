@@ -30,6 +30,7 @@ import { UpdateLedger } from '../store/ledger.ts'
 import { acquireLock } from '../store/lock.ts'
 import { TelegramApi } from '../telegram/api.ts'
 import { TelegramChannel } from '../telegram/channel.ts'
+import { botVersion } from '../version.ts'
 import type { HostBackend } from './backend.ts'
 import { createLocalRemote } from './local-remote.ts'
 
@@ -135,7 +136,7 @@ async function start(ctx: Context, stateDir: string): Promise<() => Promise<void
   })
   const bindings = await Bindings.open(config.stateDir)
   const bridge = new Bridge({ config, channels, bindings, log, connect })
-  log.info(`bot starting inside the Host; channels ${channels.map(channel => channel.name).join(', ')}; state ${config.stateDir}`)
+  log.info(`bot starting inside the Host; hulala-bot ${botVersion()}; channels ${channels.map(channel => channel.name).join(', ')}; state ${config.stateDir}`)
   await bridge.start()
   return async () => {
     await Promise.race([bridge.stop(), new Promise(settle => setTimeout(settle, 5000))])

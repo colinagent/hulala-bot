@@ -22,11 +22,17 @@
 ## 命令
 
 ```bash
-node --test "tests/*.test.ts"      # 136 个用例；假 Host + FakeTelegram + 假飞书平台/transport
+node --test "tests/*.test.ts"      # 159 个用例；假 Host + FakeTelegram + 假飞书平台/transport
 bun run typecheck
 bun run build                      # dist/index.mjs（--init）与 dist/plugin.mjs（Host 插件）
 node scripts/spike-host.ts <dsh-bin> <dsh-home> <profile>   # 对真 Host 跑一轮
 ```
+
+发布链路：`.github/workflows/ci.yml` 在每个 push / PR 上跑 typecheck 与全量测试；
+`.github/workflows/publish.yml` 只认 `v<version>` 标签，校验标签与 `package.json`
+版本一致 → 跑测试 → `npm publish --provenance` → 再从 registry 装一份并 import
+插件入口。**装上了不等于生效**：Host 只在启动时 import 一次 profile，升级后必须重启
+Host；`/status` 和启动日志都带版本，用来核对运行中的到底是哪个版本。
 
 需要 Node ≥ 22.6。`bun:test` 与 tsc 的类型定义冲突，测试用 `node --test`。
 

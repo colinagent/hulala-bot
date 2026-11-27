@@ -1,6 +1,6 @@
 {
   "name": "@colinagent/hulala-bot",
-  "version": "0.3.24",
+  "version": "0.3.25",
   "license": "GPL-3.0-only",
   "type": "module",
   "engines": {

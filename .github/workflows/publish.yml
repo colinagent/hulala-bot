@@ -1,0 +1,97 @@
+# Publish `@colinagent/hulala-bot` from a `v<version>` tag, then prove the
+# published artifact is usable.
+#
+# Two gates exist because "publish reported success" and "a Host can load this
+# version" are different facts:
+#
+#   1. the tag must name the version in package.json, so a tag can never
+#      publish something other than what the repository says it is;
+#   2. after publishing, a clean job installs the package from the registry and
+#      imports its plugin entry against the pinned DSH peers, so a tarball that
+#      is live but broken fails this run instead of a user's Host.
+#
+# A version can spend a few minutes in the registry's staging area before it is
+# resolvable, so the smoke job polls for it rather than trusting the moment the
+# publish call returned.
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Provenance: the published tarball carries the commit and workflow that
+      # built it, so "which source is 0.3.x" is answerable from the registry.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Check the tag names this version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "tag ${GITHUB_REF_NAME} does not name package.json version ${version}" >&2
+            exit 1
+          fi
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Test
+        run: node --test "tests/*.test.ts"
+      - name: Publish
+        run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  smoke:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Wait for the registry to serve the version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for attempt in $(seq 1 40); do
+            served="$(npm view "@colinagent/hulala-bot@${version}" version 2>/dev/null || true)"
+            if [ "${served}" = "${version}" ]; then
+              echo "registry serves ${version}"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "the registry never served @colinagent/hulala-bot@${version}" >&2
+          exit 1
+      - name: Install the published package and import its plugin entry
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          workspace="$(mktemp -d)"
+          cd "${workspace}"
+          npm init -y > /dev/null
+          # npm installs the declared peer dependencies itself, so this is the
+          # same resolution a Host profile performs.
+          npm install --no-audit --no-fund "@colinagent/hulala-bot@${version}"
+          node --input-type=module -e "
+            const plugin = await import('@colinagent/hulala-bot/plugin')
+            if (plugin.name !== 'hulala-bot') throw new Error('unexpected plugin name ' + String(plugin.name))
+            if (typeof plugin.apply !== 'function') throw new Error('the published entry has no apply()')
+            const manifest = JSON.parse(await import('node:fs/promises').then(fs => fs.readFile('node_modules/@colinagent/hulala-bot/package.json', 'utf8')))
+            console.log('loaded @colinagent/hulala-bot@' + manifest.version)
+          "

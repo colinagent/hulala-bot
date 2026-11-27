@@ -26,6 +26,7 @@ import { project, ReplyStream } from './reply.ts'
 import { COMMANDS, HELP, parseCommand } from './router.ts'
 import { keyOf, type Bindings } from './store/bindings.ts'
 import { AUTO_TASK_SEED, formatTasks } from './tasks.ts'
+import { botVersion } from './version.ts'
 
 /** Approval outcomes the Host accepts. */
 type ApprovalOutcome = 'allowed-once' | 'rejected' | 'cancelled' | 'unavailable'
@@ -845,6 +846,7 @@ export class Bridge {
       `会话 ${title}`,
       `目录 ${summary?.cwd ?? '(未知)'}`,
       `状态 ${mount?.active === true ? '运行中' : '空闲'}`,
+      `版本 hulala-bot ${botVersion()}`,
       `id   ${sessionId}`,
     ].join('\n')
   }

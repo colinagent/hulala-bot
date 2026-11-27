@@ -1,0 +1,37 @@
+# Typecheck and run the suite on every push and pull request.
+#
+# The tests run under `node --test`, not `bun test`: `bun:test` types collide
+# with the tsc definitions this package checks itself against (see AGENTS.md).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The floor from package.json `engines.node`, plus the current LTS: the
+        # bot runs inside the Host, whose Node is not ours to choose.
+        node: ['22.14', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Test
+        run: node --test "tests/*.test.ts"
