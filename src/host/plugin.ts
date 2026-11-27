@@ -19,7 +19,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { Bridge, type HostConnect } from '../bridge.ts'
 import type { Channel } from '../channel.ts'
-import { botStateDir, loadConfig } from '../config.ts'
+import { botStateDir, loadConfig, type BridgeConfig } from '../config.ts'
 import { Log } from '../log.ts'
 import { LarkApi } from '../lark/api.ts'
 import { LarkChannel } from '../lark/channel.ts'
@@ -56,10 +56,16 @@ export const Config: z<Config> = z.object({
 })
 
 /** A bad state directory is a config problem, not a Host bug. */
-export function apply(ctx: Context, config: Config = {}): void {
+export async function apply(ctx: Context, config: Config = {}): Promise<void> {
   const stateDir = config.stateDir ?? botStateDir()
+  // A bot with nothing to connect to is not a running bot. Loading the config
+  // here, before anything is backgrounded, lets its "no channel configured"
+  // rejection fail this Loader entry instead of becoming one log line next to a
+  // row that reports `active`: `/health`, `hulala host status` and `hulala
+  // doctor` read activation state, not stdout.
+  const loaded = await loadConfig(process.env, stateDir)
   let stop: (() => Promise<void>) | undefined
-  const starting = start(ctx, stateDir)
+  const starting = start(ctx, loaded)
     .then(value => { stop = value })
     .catch((error: unknown) => {
       console.error(`hulala-bot: ${error instanceof Error ? error.message : String(error)}`)
@@ -70,11 +76,10 @@ export function apply(ctx: Context, config: Config = {}): void {
 /**
  * Build every configured channel, then start the bridge.
  * @param ctx - Host context.
- * @param stateDir - bot state directory.
+ * @param config - resolved bot configuration.
  * @returns shutdown function.
  */
-async function start(ctx: Context, stateDir: string): Promise<() => Promise<void>> {
-  const config = await loadConfig(process.env, stateDir)
+async function start(ctx: Context, config: BridgeConfig): Promise<() => Promise<void>> {
   const log = new Log(config.stateDir, [config.telegram?.token ?? '', config.lark?.appSecret ?? ''])
   const channels: Channel[] = []
   const releases: (() => Promise<void>)[] = []
