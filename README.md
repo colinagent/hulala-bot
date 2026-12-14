@@ -2,7 +2,7 @@
 
 Put the DeepSeek Harness agent running on this machine on **Telegram** and **Feishu / Lark**. Send one sentence from your phone, the local Host runs it, and the answer streams back into the same conversation; `/cwd` changes which session that conversation is mounted to — the same thing switching sessions in the TUI does.
 
-Native DSH and Hulala attach the same way: **install it as a Host plugin**, put it in a profile, and it lives and dies with the Host. This file is also the npm page; the Chinese version lives in [docs/README.zh-CN.md](https://github.com/colinagent/hulala-bot/blob/main/docs/README.zh-CN.md).
+Native DSH installs it as a Host plugin; Hulala ships it **bundled by default** in its Host profile, so it lives and dies with the Host without a separate install. This file is also the npm page; the Chinese version lives in [docs/README.zh-CN.md](https://github.com/colinagent/hulala-bot/blob/main/docs/README.zh-CN.md).
 
 ---
 
@@ -15,9 +15,9 @@ Set up hulala-bot for me (a plugin that connects Telegram / Feishu to the local
 DeepSeek Harness). First read https://github.com/colinagent/hulala-bot in full,
 then work through it in order:
 
-1. Check the environment: node -v (>=22.6), pnpm -v, hulala --version
-2. Install the plugin as described in "Install" (hulala install bot on Hulala;
-   hulala plugin if that command does not exist yet)
+1. Check the environment: node -v (>=24.22.3), pnpm -v, hulala --version
+2. Hulala bundles the plugin by default: no install step. For another DSH
+   host, install it as described in "Install" first
 3. Write config.json as described in "Configure". Credentials go into the OS
    keychain only — never ask me to paste a token into the chat, never write one
    into config.json
@@ -58,20 +58,20 @@ No port, no token exchange, no cookie, no local WebSocket (the Feishu long conne
 Check the environment first:
 
 ```sh
-node -v     # >= 22.6
+node -v     # >= 24.22.3
 pnpm -v     # the install goes through pnpm; install it if missing
 hulala --version
 ```
 
 ### Hulala
 
-```sh
-hulala install bot
-# On an older Hulala without that command, the equivalent is:
-hulala plugin --profile tui add @colinagent/hulala-bot
-```
+Hulala bundles `@colinagent/hulala-bot` with the shipped runtime and links it into the default `tui` profile automatically. There is no `hulala install bot` step and no plugin add step. Until its config file exists, Hulala keeps the bot row disabled so a fresh Host does not report a broken plugin; writing the config and restarting the Host activates it.
 
-`hulala install bot` only fills in the profile name (`tui`) and the package name; the install still runs through DSH's `runPluginCommand`.
+Confirm it is bundled:
+
+```sh
+hulala plugin --profile tui list    # @colinagent/hulala-bot is in the dependencies
+```
 
 ### DSH (Web / Desktop / TUI)
 
@@ -81,21 +81,16 @@ dsh plugin --profile tui add @colinagent/hulala-bot
 
 **Expected output**: a final `profile tui: @deepseek-ai/dsh-base, @colinagent/hulala-bot` and `Restart the Host for the change to take effect.`
 
-Confirm:
+Uninstall on DSH: `dsh plugin --profile tui remove @colinagent/hulala-bot`, then restart the Host.
+
+Updating a manually installed DSH copy takes two commands, because `add` alone keeps the range already in the profile and will not move an existing install:
 
 ```sh
-hulala plugin --profile tui list    # @colinagent/hulala-bot is in the dependencies
+dsh plugin --profile tui remove @colinagent/hulala-bot
+dsh plugin --profile tui add @colinagent/hulala-bot
 ```
 
-Uninstall: `hulala plugin --profile tui remove @colinagent/hulala-bot`, then restart the Host.
-
-Updating takes two commands, because `add` alone keeps the range already in the profile and will not move an existing install:
-
-```sh
-hulala plugin --profile tui remove @colinagent/hulala-bot
-hulala install bot          # or: hulala plugin --profile tui add @colinagent/hulala-bot
-hulala host stop && hulala host start
-```
+Hulala updates its bundled copy with Hulala itself.
 
 ---
 
@@ -296,7 +291,7 @@ hulala host start
 ```sh
 # 1. The plugin is in the profile
 hulala plugin --profile tui list
-# Expect: @deepseek-ai/dsh-base, @colinagent/hulala-bot
+# Expect: @colinagent/hulala-bot is listed in the profile bundles
 
 # 2. The Host is up
 hulala host status
@@ -448,15 +443,15 @@ Both channels can run together: each mounts its own sessions, approvals appear o
 ## Development
 
 ```bash
-node --test "tests/*.test.ts"                                  # 136 tests
+node --test "tests/*.test.ts"                                  # 160 tests
 bun run typecheck
 bun run build                                                  # dist/index.mjs + dist/plugin.mjs
 node scripts/spike-host.ts <dsh-bin> <dsh-home> <profile>      # one round against a real Host
 ```
 
-Node ≥ 22.6. Feishu REST is tested against an injected `fetch`, the long connection against a fake transport — no tenant, no network.
+Node ≥ 24.22.3. Feishu REST is tested against an injected `fetch`, the long connection against a fake transport — no tenant, no network.
 
-Version gate: `engines.dsh` declares the DSH range (`>=0.2.2-rc.5 <0.3.0`); the loader checks before import, skips incompatible bundles and reports them in `skippedBundles`; `@deepseek-ai/dsh-*` must stay peer dependencies so no second registry appears.
+Version gate: `engines.dsh` declares the DSH range (`>=0.3.0-rc.2 <0.4.0`); the loader checks before import, skips incompatible bundles and reports them in `skippedBundles`; `@deepseek-ai/dsh-*` must stay peer dependencies so no second registry appears.
 
 Deeper architecture and traps: `AGENTS.md` in the repository.
 

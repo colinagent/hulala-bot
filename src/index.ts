@@ -35,7 +35,8 @@ if (arguments_.includes('--help') || arguments_.length === 0) {
     'Install it with one of:',
     '  dsh plugin --profile tui add @colinagent/hulala-bot',
     '  hulala plugin --profile tui add @colinagent/hulala-bot',
-    '  hulala install bot            # the same thing, on a Hulala install',
+    '',
+    'Hulala bundles this plugin by default; just write its config with --init.',
   ].join('\n'))
   process.exit(0)
 }

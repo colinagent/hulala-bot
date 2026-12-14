@@ -34,7 +34,7 @@ node scripts/spike-host.ts <dsh-bin> <dsh-home> <profile>   # 对真 Host 跑一
 插件入口。**装上了不等于生效**：Host 只在启动时 import 一次 profile，升级后必须重启
 Host；`/status` 和启动日志都带版本，用来核对运行中的到底是哪个版本。
 
-需要 Node ≥ 22.6。`bun:test` 与 tsc 的类型定义冲突，测试用 `node --test`。
+需要 Node ≥ 24.22.3。`bun:test` 与 tsc 的类型定义冲突，测试用 `node --test`。
 
 ## 目录
 
@@ -63,7 +63,7 @@ Host；`/status` 和启动日志都带版本，用来核对运行中的到底是
 
 ## 版本约束
 
-`package.json` 的 `engines.dsh`（`>=0.2.2-rc.5 <0.3.0`）。装载器在 import 之前校验，不匹配就跳过并向 `skippedBundles` 报告；`@deepseek-ai/dsh-*` 必须是 **peerDependencies**，否则 profile 里会出现第二份，`Remote` 注册表就分裂了。`@larksuiteoapi/node-sdk` 只在长连接里动态 import，构建时标记为 external，所以只装 Telegram 的机器也用得上 `--init`。
+`package.json` 的 `engines.dsh`（`>=0.3.0-rc.2 <0.4.0`）。装载器在 import 之前校验，不匹配就跳过并向 `skippedBundles` 报告；`@deepseek-ai/dsh-*` 必须是 **peerDependencies**，否则 profile 里会出现第二份，`Remote` 注册表就分裂了。`@larksuiteoapi/node-sdk` 只在长连接里动态 import，构建时标记为 external，所以只装 Telegram 的机器也用得上 `--init`。
 
 改 DSH 依赖版本时跟着上游 minor 走，并在真机上重跑 `scripts/spike-host.ts`。
 

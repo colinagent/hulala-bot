@@ -4,7 +4,7 @@
 
 把这个机器上的 DeepSeek Harness agent 接到 **Telegram** 和 **飞书 / Lark** 上。手机发一句话，本机的 Host 执行，回复流式回到同一个对话；`/cwd` 切换这个对话挂载哪个会话——和 TUI 里切换会话是同一件事。
 
-DSH 原生和呼啦啦都用同一种方式接：**装成 Host 插件**，进 profile，随 Host 起落。
+DSH 原生把它装成 Host 插件；呼啦啦则**默认打包**并自动放进 Host profile，不需要单独安装，随 Host 起落。
 
 ---
 
@@ -16,8 +16,8 @@ DSH 原生和呼啦啦都用同一种方式接：**装成 Host 插件**，进 pr
 帮我配置 hulala-bot（一个把 Telegram / 飞书接到本机 DeepSeek Harness 的插件）。
 请先完整读 https://github.com/colinagent/hulala-bot/blob/main/docs/README.zh-CN.md 的说明，然后按顺序执行：
 
-1. 检查环境：node -v（>=22.6）、pnpm -v、hulala --version
-2. 按「安装」一节装插件（呼啦啦用 hulala install bot；没有这条命令就用 hulala plugin）
+1. 检查环境：node -v（>=24.22.3）、pnpm -v、hulala --version
+2. 呼啦啦已默认打包插件，不需要安装步骤；其它 DSH 宿主按「安装」一节装插件
 3. 按「配置」一节写 config.json；凭据只进系统钥匙串，不要让我把 token 贴进聊天，也不要写进 config.json
 4. 重启 Host
 5. 按「验证清单」逐条确认，每一步把实际输出贴给我
@@ -55,20 +55,20 @@ ctx.on('approval/request', (req, next) => …)            → 审批
 先检查环境：
 
 ```sh
-node -v     # 需要 >= 22.6
+node -v     # 需要 >= 24.22.3
 pnpm -v     # 安装走 pnpm；没有就先装
 hulala --version
 ```
 
 ### 呼啦啦
 
-```sh
-hulala install bot
-# 老版本没有这条命令时，等价写法：
-hulala plugin --profile tui add @colinagent/hulala-bot
-```
+呼啦啦把 `@colinagent/hulala-bot` 随运行时一起打包，并自动链接进默认的 `tui` profile，不需要 `hulala install bot`，也不需要再 `plugin add`。在配置文件存在之前，Hulala 会让 bot 行保持 disabled，避免全新 Host 报告一个坏掉的插件；写好配置并重启 Host 后它就会自动启用。
 
-`hulala install bot` 只是把 profile 名（`tui`）和包名填好的快捷方式，安装仍由 DSH 的 `runPluginCommand` 完成。
+确认已经打包：
+
+```sh
+hulala plugin --profile tui list    # 依赖里有 @colinagent/hulala-bot
+```
 
 ### DSH（Web / Desktop / TUI）
 
@@ -78,21 +78,16 @@ dsh plugin --profile tui add @colinagent/hulala-bot
 
 **期望输出**：最后一行出现 `profile tui: @deepseek-ai/dsh-base, @colinagent/hulala-bot` 和 `Restart the Host for the change to take effect.`
 
-装完核对：
+在 DSH 卸载：`dsh plugin --profile tui remove @colinagent/hulala-bot`，然后重启 Host。
+
+手动装进 DSH 的副本升级要两条命令，因为 `add` 会沿用 profile 里已有的版本范围，不会把已装的版本往前推：
 
 ```sh
-hulala plugin --profile tui list    # 依赖里有 @colinagent/hulala-bot
+dsh plugin --profile tui remove @colinagent/hulala-bot
+dsh plugin --profile tui add @colinagent/hulala-bot
 ```
 
-卸载：`hulala plugin --profile tui remove @colinagent/hulala-bot`，然后重启 Host。
-
-升级要两条命令，因为 `add` 会沿用 profile 里已有的版本范围，不会把已装的版本往前推：
-
-```sh
-hulala plugin --profile tui remove @colinagent/hulala-bot
-hulala install bot          # 或：hulala plugin --profile tui add @colinagent/hulala-bot
-hulala host stop && hulala host start
-```
+呼啦啦里随 Hulala 自身一起更新。
 
 ---
 
@@ -293,7 +288,7 @@ hulala host start
 ```sh
 # 1. 插件在 profile 里
 hulala plugin --profile tui list
-# 期望：@deepseek-ai/dsh-base, @colinagent/hulala-bot
+# 期望：profile 的 bundles 里有 @colinagent/hulala-bot
 
 # 2. Host 起来了
 hulala host status
@@ -421,15 +416,15 @@ agent 向你提问是另一条通道：卡片只发到挂载提问那个会话�
 ## 开发
 
 ```bash
-node --test "tests/*.test.ts"                                  # 136 个用例
+node --test "tests/*.test.ts"                                  # 160 个用例
 bun run typecheck
 bun run build                                                  # dist/index.mjs + dist/plugin.mjs
 node scripts/spike-host.ts <dsh-bin> <dsh-home> <profile>      # 对真 Host 跑一轮
 ```
 
-需要 Node ≥ 22.6。飞书的 REST 用注入的 `fetch` 测，长连接用假 transport 测，测试不需要租户、不需要网络。
+需要 Node ≥ 24.22.3。飞书的 REST 用注入的 `fetch` 测，长连接用假 transport 测，测试不需要租户、不需要网络。
 
-版本约束：`engines.dsh` 声明 DSH 兼容范围（当前 `>=0.2.2-rc.5 <0.3.0`），装载器在 import 之前校验，不满足就跳过并写进 `skippedBundles`；`@deepseek-ai/dsh-*` 必须是 peerDependencies，避免出现第二份注册表。
+版本约束：`engines.dsh` 声明 DSH 兼容范围（当前 `>=0.3.0-rc.2 <0.4.0`），装载器在 import 之前校验，不满足就跳过并写进 `skippedBundles`；`@deepseek-ai/dsh-*` 必须是 peerDependencies，避免出现第二份注册表。
 
 更细的架构与坑：见仓库里的 `AGENTS.md`。
 

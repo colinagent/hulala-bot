@@ -18,9 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The floor from package.json `engines.node`, plus the current LTS: the
-        # bot runs inside the Host, whose Node is not ours to choose.
-        node: ['22.14', '24']
+        # The bot runs inside the Host, whose Node floor is the one
+        # package.json `engines.node` declares.
+        node: ['24']
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2

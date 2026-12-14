@@ -853,8 +853,9 @@ export class Bridge {
 
   /** Title projection of one session. */
   #titleOf(summary: SessionSummary | undefined): string | undefined {
-    const projections = summary?.projections as { title?: unknown } | undefined
-    return typeof projections?.title === 'string' ? projections.title : undefined
+    const projections = summary?.projections as { title?: unknown; values?: { title?: unknown } } | undefined
+    const title = projections?.values?.title ?? projections?.title
+    return typeof title === 'string' && title !== '' ? title : undefined
   }
 
   /** Recently used working directories, newest first. */
