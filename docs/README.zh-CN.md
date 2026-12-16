@@ -424,7 +424,7 @@ node scripts/spike-host.ts <dsh-bin> <dsh-home> <profile>      # 对真 Host 跑
 
 需要 Node ≥ 24.22.3。飞书的 REST 用注入的 `fetch` 测，长连接用假 transport 测，测试不需要租户、不需要网络。
 
-版本约束：`engines.dsh` 声明 DSH 兼容范围（当前 `>=0.3.0-rc.2 <0.4.0`），装载器在 import 之前校验，不满足就跳过并写进 `skippedBundles`；`@deepseek-ai/dsh-*` 必须是 peerDependencies，避免出现第二份注册表。
+版本约束：`engines.dsh` 声明 DSH 兼容范围（当前 `>=0.3.0-rc.3 <0.4.0`），装载器在 import 之前校验，不满足就跳过并写进 `skippedBundles`；`@deepseek-ai/dsh-*` 必须是 peerDependencies，避免出现第二份注册表。
 
 更细的架构与坑：见仓库里的 `AGENTS.md`。
 

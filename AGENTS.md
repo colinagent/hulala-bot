@@ -63,7 +63,7 @@ Host；`/status` 和启动日志都带版本，用来核对运行中的到底是
 
 ## 版本约束
 
-`package.json` 的 `engines.dsh`（`>=0.3.0-rc.2 <0.4.0`）。装载器在 import 之前校验，不匹配就跳过并向 `skippedBundles` 报告；`@deepseek-ai/dsh-*` 必须是 **peerDependencies**，否则 profile 里会出现第二份，`Remote` 注册表就分裂了。`@larksuiteoapi/node-sdk` 只在长连接里动态 import，构建时标记为 external，所以只装 Telegram 的机器也用得上 `--init`。
+`package.json` 的 `engines.dsh`（`>=0.3.0-rc.3 <0.4.0`）。装载器在 import 之前校验，不匹配就跳过并向 `skippedBundles` 报告；`@deepseek-ai/dsh-*` 必须是 **peerDependencies**，否则 profile 里会出现第二份，`Remote` 注册表就分裂了。`@larksuiteoapi/node-sdk` 只在长连接里动态 import，构建时标记为 external，所以只装 Telegram 的机器也用得上 `--init`。
 
 改 DSH 依赖版本时跟着上游 minor 走，并在真机上重跑 `scripts/spike-host.ts`。
 

@@ -451,7 +451,7 @@ node scripts/spike-host.ts <dsh-bin> <dsh-home> <profile>      # one round again
 
 Node ≥ 24.22.3. Feishu REST is tested against an injected `fetch`, the long connection against a fake transport — no tenant, no network.
 
-Version gate: `engines.dsh` declares the DSH range (`>=0.3.0-rc.2 <0.4.0`); the loader checks before import, skips incompatible bundles and reports them in `skippedBundles`; `@deepseek-ai/dsh-*` must stay peer dependencies so no second registry appears.
+Version gate: `engines.dsh` declares the DSH range (`>=0.3.0-rc.3 <0.4.0`); the loader checks before import, skips incompatible bundles and reports them in `skippedBundles`; `@deepseek-ai/dsh-*` must stay peer dependencies so no second registry appears.
 
 Deeper architecture and traps: `AGENTS.md` in the repository.
 
