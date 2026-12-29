@@ -1,11 +1,11 @@
 {
   "name": "@colinagent/hulala-bot",
-  "version": "0.3.27",
+  "version": "0.3.28",
   "license": "GPL-3.0-only",
   "type": "module",
   "engines": {
     "node": ">=24.22.3",
-    "dsh": ">=0.3.0-rc.3 <0.4.0"
+    "dsh": ">=0.4.0-rc.1 <0.5.0"
   },
   "bin": {
     "hulala-bot": "./dist/index.mjs"
@@ -18,30 +18,30 @@
     "prepublishOnly": "bun run build"
   },
   "dependencies": {
-    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/cordis": "4.3.0",
     "@larksuiteoapi/node-sdk": "^1.76.0"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-api-gateway": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-api-session-controller": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-api-workspace-controller": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-client-connection": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-typert-registry": "0.3.0-rc.3",
-    "@deepseek-ai/schemastery": "~3.20.1",
+    "@deepseek-ai/dsh-api-gateway": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-api-remotes": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-api-session-controller": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-api-workspace-controller": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-connection": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-typert-protocol": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-typert-registry": "0.4.0-rc.1",
+    "@deepseek-ai/schemastery": "~3.21.0",
     "@types/node": "^22.10.0",
     "typescript": "^5.7.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-api-gateway": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-api-session-controller": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-api-workspace-controller": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-client-connection": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-typert-registry": "0.3.0-rc.3",
-    "@deepseek-ai/schemastery": "~3.20.1"
+    "@deepseek-ai/dsh-api-gateway": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-api-remotes": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-api-session-controller": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-api-workspace-controller": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-connection": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-typert-protocol": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-typert-registry": "0.4.0-rc.1",
+    "@deepseek-ai/schemastery": "~3.21.0"
   },
   "dsh": {
     "bundle": {
